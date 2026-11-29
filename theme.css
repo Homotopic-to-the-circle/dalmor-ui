@@ -71,6 +71,15 @@ html[data-theme="nuit"]{
 :root{
   --disp:"IM Fell English SC",Georgia,"Times New Roman",serif;  /* titres, boutons */
   --body:"Alegreya",Georgia,"Times New Roman",serif;            /* texte */
+  /* échelle de texte : 7 crans, identiques partout (rem = 16 px ; le texte courant des apps est à 17 px).
+     Dans les apps, jamais de taille en dur : font-size:var(--t-sm,.92rem). Minimum lisible = --t-xs (12,8 px). */
+  --t-xs:.8rem;      /* étiquettes en petites capitales, badges, notes très discrètes */
+  --t-sm:.92rem;     /* aide, détails, texte secondaire */
+  --t-md:1.0625rem;  /* texte courant (17 px) */
+  --t-lg:1.2rem;     /* noms (sort, arme, piste), boutons importants */
+  --t-xl:1.35rem;    /* titres de section */
+  --t-2xl:1.6rem;    /* titres d'écran, modificateurs de carac */
+  --t-3xl:2.2rem;    /* gros chiffres : PV, titre principal */
 }
 
 /* bascule douce : theme.js pose .dalmor-bascule pendant 400 ms */

@@ -32,7 +32,7 @@ C'est tout : pas de bouton à ajouter. API si besoin : `Dalmor.theme.get()`, `Da
 
 ## Règles (à respecter dans toutes les apps)
 
-1. **Aucune couleur en dur** dans le CSS ou le HTML généré : toujours `var(--…)` ci-dessous.
+1. **Aucune couleur en dur** dans le CSS ou le HTML généré : toujours `var(--…)` ci-dessous. **Pareil pour les tailles de texte** : `font-size:var(--t-sm,.92rem)` (valeur de secours = celle du cran), jamais une autre taille en `rem`/`px` (seules exceptions : `em`, `inherit`).
 2. Une teinte transparente : `color-mix(in srgb, var(--accent) 20%, transparent)`. Une ombre : `rgba(var(--ombre), .3)`.
 3. **Les couleurs se changent ici**, dans `theme.css`, jamais dans une app.
 4. Chaque app garde un petit bloc `:root{…}` de **secours** (ses couleurs d'origine) au cas où `dalmor-ui` ne charge pas. Les sélecteurs `html[data-theme=…]` de `theme.css` passent par-dessus. Pour une nouvelle variable, écrire `var(--nouvelle, valeur-de-secours)`.
@@ -69,6 +69,7 @@ C'est tout : pas de bouton à ajouter. API si besoin : `Dalmor.theme.get()`, `Da
 | `--scrim` | voile derrière une fenêtre modale | | |
 | `--disp` | police des titres : IM Fell English SC | | |
 | `--body` | police du texte : Alegreya | | |
+| `--t-xs` … `--t-3xl` | **échelle de texte, 7 crans** : `.8rem` · `.92rem` · `1.0625rem` · `1.2rem` · `1.35rem` · `1.6rem` · `2.2rem`. Minimum `--t-xs` (12,8 px). Aucune autre taille dans les apps. | | |
 
 Les polices sont hébergées ici (`fonts/`), plus besoin de Google Fonts (les liens Google restants dans les apps ne servent que de secours).
 
