@@ -47,6 +47,7 @@ async function load() {
   cfg.apps.forEach(row);
   document.getElementById('panel').checked = cfg.aideddPanel !== false;
   document.getElementById('reuse').checked = !!cfg.reuseAidedd;
+  document.getElementById('pkbd').checked = cfg.pageKbd !== false;
   setSide(cfg.side || 'right');
   setHub(cfg.hubTheme);
   info();
@@ -68,7 +69,7 @@ async function save() {
     match: el.querySelector('.match').value.trim() || undefined,
     protect: el.querySelector('.pr').checked
   })).filter((a) => a.name && /^https?:\/\//.test(a.url));
-  await send({ type: 'saveCfg', patch: { apps, aideddPanel: document.getElementById('panel').checked, reuseAidedd: document.getElementById('reuse').checked, side } });
+  await send({ type: 'saveCfg', patch: { apps, aideddPanel: document.getElementById('panel').checked, reuseAidedd: document.getElementById('reuse').checked, pageKbd: document.getElementById('pkbd').checked, side } });
   const m = document.getElementById('msg'); m.textContent = 'Enregistré.'; setTimeout(() => (m.textContent = ''), 2000);
 }
 document.getElementById('save').onclick = save;

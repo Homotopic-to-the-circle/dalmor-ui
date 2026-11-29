@@ -164,6 +164,18 @@ h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;backgr
 .key.w5{max-width:540px;flex:6;font:1.05rem var(--disp);color:var(--muted)}
 .key svg{width:26px;height:26px;color:var(--gold-hi)}
 
+/* clavier tactile des pages (champs de texte des apps, au doigt) */
+.pk{position:fixed;left:0;right:0;bottom:0;z-index:2147483646;display:none;flex-direction:column;gap:6px;padding:8px 10px 10px;
+  background:var(--bg2);border-top:1px solid var(--gold);box-shadow:0 -8px 24px var(--shadow);font:17px/1.2 var(--body);color:var(--fg)}
+.pk.on{display:flex}
+.pk.haut{bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--gold);box-shadow:0 8px 24px var(--shadow)}
+.pk .key{max-width:96px;height:52px;cursor:pointer}
+.pk .key.w2{max-width:150px}
+.pk .key.w5{max-width:560px}
+.pk .key.down{background:var(--gold-soft);border-color:var(--gold)}
+.pk .key.maj{background:var(--gold);border-color:var(--gold);color:var(--on-acc)}
+.pk .key.ok{color:var(--gold-hi);border-color:var(--gold)}
+
 /* panneau latéral AideDD */
 .drawer{position:fixed;top:0;bottom:0;right:0;z-index:2147483645;width:var(--dw);display:none;flex-direction:column;background:var(--bg);
   border-left:1px solid var(--gold);box-shadow:-10px 0 34px var(--shadow)}
@@ -250,7 +262,7 @@ h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;backgr
   const drawer = $('.drawer'), dbody = $('.dbody'), dttl = $('.dhead .ttl');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  let S = null, CFG = { side: 'right', handleY: 0.5, drawerW: 0.42, drawerZoom: 1, aideddPanel: true };
+  let S = null, CFG = { side: 'right', handleY: 0.5, drawerW: 0.42, drawerZoom: 1, aideddPanel: true, pageKbd: true };
 
   /* ---------- Placement ---------- */
   const handle = $('.handle');
@@ -568,6 +580,114 @@ h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;backgr
     if (b.dataset.s === 'close') closeSearch();
     if (b.dataset.s === 'kbd') { kbdOn = !kbdOn; kbdEl.classList.toggle('off', !kbdOn); q.inputMode = kbdOn ? 'none' : 'text'; q.focus(); }
   });
+
+  /* ---------- Clavier tactile des pages (MJ, Sonerezh, Fiches, réglages…) ----------
+     Chromium sous Linux n'ouvre pas le clavier virtuel du système. Au doigt, un champ de texte d'une page
+     ouvre donc ce clavier AZERTY, en bas de l'écran (en haut si le champ ne peut pas remonter).
+     Les touches ne prennent jamais le focus et la page ne voit aucun de leurs événements : le texte arrive
+     dans le champ par execCommand (événements input normaux), Entrée envoie un keydown « Enter » au champ.
+     Le pavé numérique du MJ (initiative, PV) n'est pas concerné : il rend ses champs readOnly. */
+  const PK_ROWS = [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'],
+    ['a', 'z', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['q', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'm'],
+    ['⇧', 'w', 'x', 'c', 'v', 'b', 'n', "'", '-', '⌫'], ['é', 'è', 'ê', 'à', 'ç', 'ù', '.', ',', '?', '!'],
+    ['Masquer', '␣', 'Entrée']];
+  const pk = document.createElement('div');
+  pk.className = 'pk'; pk.setAttribute('aria-hidden', 'true');
+  pk.innerHTML = PK_ROWS.map((r) => `<div class="kr">${r.map((k) => {
+    const cl = k === '␣' ? ' w5' : k.length > 1 || k === '⇧' ? ' w2' : '';
+    const lab = k === '␣' ? 'espace' : k === '⌫' ? I('backspace') : k === '⇧' ? 'Maj' : esc(k);
+    return `<div class="key${cl}${k === 'Entrée' ? ' ok' : ''}" data-k="${esc(k)}">${lab}</div>`;
+  }).join('')}</div>`).join('');
+  wrap.appendChild(pk);
+  const pkMajEl = pk.querySelector('[data-k="⇧"]'), pkLettres = [...pk.querySelectorAll('.key')].filter((k) => k.dataset.k.length === 1 && /\p{Ll}/u.test(k.dataset.k));
+  const TXT = /^(text|search|email|url|tel|password|number|)$/;
+  const editable = (el) => !!el && el !== host && !el.disabled && !el.readOnly &&
+    (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && TXT.test((el.getAttribute('type') || '').toLowerCase())) || el.isContentEditable);
+  let pkEl = null, pkShift = false, pkRep = null, dernierDoigt = 0;
+  const pkOuvert = () => pk.classList.contains('on');
+  function pkMaj() {
+    pkMajEl.classList.toggle('maj', pkShift);
+    pkLettres.forEach((k) => { k.textContent = pkShift ? k.dataset.k.toUpperCase() : k.dataset.k; });
+  }
+  function pkAuto(el) {   // majuscule au début d'un champ vide (noms), pas pour les recherches ni les nombres
+    const t = (el.getAttribute && el.getAttribute('type') || 'text').toLowerCase();
+    pkShift = (el.tagName === 'TEXTAREA' || t === 'text') && (el.value ?? el.textContent ?? '') === ''; pkMaj();
+  }
+  function pkVisible(el) {
+    const h = pk.offsetHeight, marge = 12;
+    pk.classList.remove('haut');
+    let r = el.getBoundingClientRect();
+    if (r.bottom <= innerHeight - h - marge) return;
+    try { el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) {}
+    r = el.getBoundingClientRect();
+    if (r.bottom > innerHeight - h - marge && r.top > h + marge) pk.classList.add('haut');
+  }
+  function pkMontrer(el) {
+    if (CFG.pageKbd === false || !editable(el)) return;
+    const nouveau = el !== pkEl || !pkOuvert();
+    pkEl = el; pk.classList.add('on');
+    if (nouveau) { pkAuto(el); requestAnimationFrame(() => pkVisible(el)); }
+  }
+  function pkCacher() { pk.classList.remove('on', 'haut'); pkEl = null; clearTimeout(pkRep); }
+  function pkEntree(el) {
+    const o = { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true, composed: true };
+    const libre = el.dispatchEvent(new KeyboardEvent('keydown', o));
+    el.dispatchEvent(new KeyboardEvent('keypress', o)); el.dispatchEvent(new KeyboardEvent('keyup', o));
+    if (!libre) return;
+    if (el.tagName === 'TEXTAREA' || el.isContentEditable) { document.execCommand('insertText', false, '\n'); return; }
+    if (el.form) { try { el.form.requestSubmit(); } catch (e) { el.form.submit(); } }
+    else pkCacher();
+  }
+  function pkTouche(k) {
+    let el = document.activeElement;
+    if (!editable(el)) {
+      if (!pkEl || !pkEl.isConnected || !editable(pkEl)) { pkCacher(); return; }
+      el = pkEl; el.focus({ preventScroll: true });
+    }
+    pkEl = el;
+    if (k === 'Masquer') { pkCacher(); return; }
+    if (k === '⇧') { pkShift = !pkShift; pkMaj(); return; }
+    if (k === 'Entrée') { pkEntree(el); return; }
+    if (k === '⌫') {
+      document.execCommand('delete');
+      if ((el.value ?? el.textContent ?? '') === '') pkAuto(el);
+      return;
+    }
+    let t = k === '␣' ? ' ' : k;
+    if (pkShift) { t = t.toUpperCase(); pkShift = false; pkMaj(); }
+    document.execCommand('insertText', false, t);
+  }
+  const dansPk = (e) => { const p = e.composedPath ? e.composedPath() : []; return p.includes(pk) ? p : null; };
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') dernierDoigt = Date.now();
+    const p = dansPk(e); if (!p) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const b = p.find((n) => n.classList && n.classList.contains('key')); if (!b) return;
+    b.classList.add('down'); pkTouche(b.dataset.k);
+    if (b.dataset.k === '⌫') {   // appui long = efface en continu
+      clearTimeout(pkRep);
+      pkRep = setTimeout(function encore() { if (!pkOuvert()) return; pkTouche('⌫'); pkRep = setTimeout(encore, 70); }, 450);
+    }
+  }, true);
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => window.addEventListener(t, (e) => {
+    if (t !== 'pointerleave') { clearTimeout(pkRep); pk.querySelectorAll('.key.down').forEach((k) => k.classList.remove('down')); }
+    if (dansPk(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
+    // toucher un champ déjà actif (clavier masqué) le rouvre
+    if (t === 'pointerup' && e.pointerType === 'touch' && !dansPk(e)) {
+      const el = e.composedPath ? e.composedPath()[0] : e.target;
+      setTimeout(() => { if (editable(el) && document.activeElement === el) pkMontrer(el); }, 0);
+    }
+  }, true));
+  ['mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchend', 'touchmove'].forEach((t) =>
+    window.addEventListener(t, (e) => { if (dansPk(e)) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true, passive: false }));
+  document.addEventListener('focusin', (e) => {
+    const el = e.target;
+    if (!editable(el)) { if (el === host) pkCacher(); return; }
+    if (pkOuvert() || Date.now() - dernierDoigt < 1500) pkMontrer(el);   // l'app peut redessiner et refocaliser le champ
+  }, true);
+  document.addEventListener('focusout', () => {
+    setTimeout(() => { if (pkOuvert() && !editable(document.activeElement)) pkCacher(); }, 150);
+  }, true);
 
   window.__portailOpenSearch = openSearch;           // utilisé par la page d'accueil
   window.addEventListener('portail-retheme', pickTheme);

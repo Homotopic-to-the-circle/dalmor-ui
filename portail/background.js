@@ -10,6 +10,7 @@ const DEFAULTS = {
   hubTheme: 'jour',    // thème de l'accueil / des réglages, changé depuis le d20
   siteThemes: {},      // thème du panneau du d20 sur les autres sites (AideDD…), par hôte
   aideddPanel: true,   // les liens AideDD s'ouvrent dans le panneau latéral, à côté de l'app
+  pageKbd: true,       // au doigt, un champ de texte d'une page ouvre le clavier AZERTY du portail
   reuseAidedd: true,   // sinon : un seul onglet AideDD, réutilisé
   side: 'right',
   handleY: 0.5,

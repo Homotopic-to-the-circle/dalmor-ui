@@ -25,6 +25,7 @@ Mise à jour depuis une version précédente : remplacer le contenu du dossier, 
   - **dans le texte** : les paragraphes des règles (ex. « charger » → Chargement).
   - Le résultat s'ouvre dans le panneau, défilé jusqu'au bon endroit et surligné. La recherche web n'apparaît que si rien n'est trouvé.
   - Première construction de l'index : ~1 min (environ 100 à 250 pages de règles lues), puis mise à jour toutes les 2 semaines. Détail dans ⚙ Réglages.
+- **Clavier tactile dans les apps** : au doigt, un champ de texte (nouvelle rencontre, chercher un PNJ, nom de scène Sonerezh…) ouvre un clavier AZERTY en bas de l'écran (chiffres, accents, Maj, Entrée, appui long sur ⌫). « Masquer » le range ; toucher le champ le rouvre. Le pavé numérique du MJ (initiative, PV) ne change pas. Désactivable dans ⚙ Réglages.
 - Raccourci clavier : `Alt+Q` = onglet précédent.
 
 ## Thème jour / nuit
