@@ -77,8 +77,8 @@ h2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;backgr
 .handle{position:fixed;z-index:2147483647;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;color:#ecd08a;
   background:radial-gradient(circle at 42% 34%,#a8382a 0%,#7a1c12 48%,#4e0f09 100%);border:1.5px solid #cfa955;
   box-shadow:inset 0 0 0 4px rgba(78,15,9,.55),inset 0 0 0 5px rgba(236,208,138,.45),0 2px 3px rgba(0,0,0,.25),0 6px 16px rgba(30,10,5,.45);
-  opacity:.85;touch-action:none;transition:opacity .2s,transform .15s,right .22s,left .22s}
-.handle:active{opacity:1;transform:scale(.94)}
+  touch-action:none;transition:transform .15s,right .22s,left .22s}
+.handle:active{transform:scale(.94)}
 .handle svg{width:30px;height:30px;filter:drop-shadow(0 1px 0 rgba(40,8,4,.7))}
 .handle.hold{box-shadow:inset 0 0 0 4px rgba(78,15,9,.55),inset 0 0 0 5px #ecd08a,0 0 0 8px rgba(207,169,85,.3)}
 
